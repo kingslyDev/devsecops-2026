@@ -22,7 +22,7 @@
 
 ## **1.1 Latar Belakang**
 
-Pengembangan aplikasi modern berbasis microservices menuntut arsitektur yang tidak hanya modular tetapi juga terisolasi dan aman. Pada lingkungan container, jaringan (_network_) bukan sekadar penyedia alamat IP, melainkan pembatas arsitektur (_architectural boundary_) yang menentukan graf keterjangkauan antarkomponen layanan. Pemisahan jaringan antara tier publik (_frontend_) dan tier data (_backend_) sangat penting untuk meminimalkan permukaan serangan (_attack surface_).
+Pengembangan aplikasi modern berbasis microservices menuntut arsitektur yang tidak hanya modular tetapi juga terisolasi dan aman. Pada lingkungan container, jaringan (_network_) bukan sekadar penyedia alamat IP, melainkan pembatas arsitektur (_architectural boundary_) yang menentukan graf keterjangkauan antarkomponen layanan. Pemisahan jaringan antara tier publik (_frontend_) dan tier data (_backend_) sangat penting untuk meminimalkan permukaan serangan (_attack surface_);
 
 Selain isolasi jaringan, pengelolaan data persisten menjadi pilar krusial karena container dirancang bersifat _ephemeral_ (dapat dihancurkan dan dibuat ulang kapan saja tanpa kehilangan data bisnis). Docker menyediakan mekanisme _named volume_, _bind mount_, dan _tmpfs_ yang memiliki karakteristik serta tujuan keamanan yang berbeda. Untuk menyatukan seluruh komponen tersebut (service, volume, network, dan healthcheck) ke dalam satu konfigurasi terpadu yang dapat direplikasi dengan konsisten, Docker Compose digunakan sebagai standar deklaratif dalam orkestrasi multi-container pada alur DevSecOps.
 
