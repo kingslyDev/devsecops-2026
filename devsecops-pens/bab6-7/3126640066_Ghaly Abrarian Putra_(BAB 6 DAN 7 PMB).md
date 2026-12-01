@@ -1,23 +1,22 @@
 <div align="center">
 
-
 # LAPORAN PRAKTIKUM DEVSECOPS
-# ENTERPRISE OBSERVABILITY STACK DI DOCKER: CENTRALIZED LOGGING FLUENT BIT SISTEM PMB DAN RESOURCE MONITORING PROMETHEUS GRAFANA
+
+# ENTERPRISE OBSERVABILITY STACK DI DOCKER: CENTRALIZED LOGGING FLUENT BIT DAN RESOURCE MONITORING PROMETHEUS GRAFANA
+
 ### (PRAKTIKUM BAB 6 DAN BAB 7)
+
 ![Logo PENS](images/image1.png)
 
-**Disusun oleh:**   
-**Ghaly Abrarian Putra**   
-**3126640066**   
+**Disusun oleh:**  
+**Ghaly Abrarian Putra**  
+**3126640066**  
 **D4 RPL IT B**
 
-
-**POLITEKNIK ELEKTRONIKA NEGERI SURABAYA**   
+**POLITEKNIK ELEKTRONIKA NEGERI SURABAYA**  
 **2026**
 
-
 ## BAB I — PENDAHULUAN
-
 
 </div>
 
@@ -50,7 +49,6 @@ Melanjutkan fondasi logging tersebut, Bab 7 mengintegrasikan infrastruktur _Reso
 9. Mampu menyusun query PromQL, mendefinisikan _recording rules_, serta merancang _alerting rules_ yang divalidasi keabsahannya menggunakan `promtool`.
 
 10. Mampu mengintegrasikan _datasource_ metrik Prometheus dan _datasource_ log PostgreSQL PMB ke dalam satu dashboard Grafana terpadu secara aman.
-
 
 ## BAB II — DASAR TEORI
 
@@ -91,7 +89,6 @@ Setiap kali permintaan masuk ke portal PMB, sistem menghasilkan token unik berfo
 
 Prinsip keamanan _Data Minimization_ (GDPR dan UU PDP) mewajibkan sistem untuk mem-filter dan men-sanitize informasi sensitif sejak dari hulu. Pada modul aplikasi PMB (`app/common.py`), diterapkan sanitasi otomatis: kata sandi dan token sesi di-filter dan di-sanitize sehingga tidak pernah dicatat ke log, sedangkan Nama Lengkap dan Email mahasiswa hanya disimpan di `app-db` yang terenkripsi dan sengaja tidak di-emit ke aliran log Fluent Bit. Log hanya mencatat identifier anonim (`registration_id`, `request_id`), kode status pendaftaran, durasi eksekusi, serta kode kesalahan teknis (`error_code`).
 
-
 ## **2.5 Arsitektur Resource Monitoring: Prometheus Scraper, TSDB, Exporters, dan Grafana**
 
 Monitoring menyediakan pengukuran kuantitatif terhadap performa dan kesehatan infrastruktur melalui deret waktu (_time-series_). Prometheus menggunakan arsitektur berbasis _pull model_, di mana server Prometheus secara aktif menarik metrik dari endpoint HTTP `/metrics` milik target _exporter_ pada interval waktu yang telah ditentukan (_scrape interval_).
@@ -116,7 +113,6 @@ Terdapat empat tipe metrik dasar dalam Prometheus.
 
 4. **Summary** menghitung kuantil (_quantiles_) secara langsung pada sisi _client_.
 
-
 ## **2.6 Komparasi Arsitektural: Prometheus vs Fluent Bit dalam Ekosistem Observability**
 
 Sering kali terdapat kesalahpahaman mengenai peran Prometheus dan Fluent Bit. Secara intuitif, banyak yang memandang bahwa _Prometheus adalah pengolah data penerima sedangkan Fluent Bit adalah logger-nya_. Pemahaman ini memiliki dasar yang tepat pada tataran praktis, namun secara arsitektur sistem terdistribusi, keduanya memiliki perbedaan fundamental pada tipe data telemetri, model aliran data (_data flow_), kapasitas penyimpanan, dan tujuan operasionalnya.
@@ -138,7 +134,6 @@ Prometheus dirancang secara spesifik sebagai **Metrics Engine** (pengumpul, peny
 
 Berdasarkan komparasi di atas, Prometheus dan Fluent Bit bukanlah dua teknologi yang saling menggantikan (_mutually exclusive_), melainkan dua pilar yang saling melengkapi (_complementary_). Dalam alur penanganan insiden (_Incident Response Lifecycle_), alarm dari Prometheus memicu respon tim operasi, sedangkan log yang dikumpulkan Fluent Bit memberikan rincian untuk menemukan dan memperbaiki kerusakan kode atau konfigurasi secara presisi.
 
-
 ## **2.7 Peta Konsep: Centralized Logging PMB DevSecOps Laboratory**
 
 Pemetaan konsep _Centralized Logging_ PMB: **multi-service dan log terstruktur**, **arsitektur dua basis data**, **buffering serta keandalan**, dan **investigasi insiden serta forensik**. Keempat pilar tersebut dijelaskan berikut.
@@ -150,7 +145,6 @@ Pemetaan konsep _Centralized Logging_ PMB: **multi-service dan log terstruktur**
 3. **Buffering dan Reliability** menyediakan jaminan keutuhan data (_zero log loss_) melalui alokasi buffer penyimpanan fisik di disk `/var/log/flb-storage` bertipe `filesystem` dan batas kapasitas _backpressure_ 256MB.
 
 4. **Incident Investigation dan Forensic** memfasilitasi rekonstruksi kronologi transaction secara deterministik menggunakan query SQL analitik pada saat simulasi _dependency timeout_, audit keamanan kebocoran kredensial, serta pembuktian integritas artefak via SHA-256.
-
 
 ## **2.8 Peta Konsep: Resource Monitoring Prometheus dan Grafana**
 
@@ -164,7 +158,6 @@ Pemetaan konsep _Resource Monitoring_: **scraper dan TSDB**, **telemetry exporte
 
 4. **Visualisasi dan Integrasi** mendistribusikan _dashboard_ Grafana terprovisi otomatis (_JSON-as-Code_) untuk menampilkan 5 panel metrik utama, serta membuka saluran komunikasi privat ke basis data `log-db` PMB menggunakan akun _read-only_ untuk analisis korelasi silang (_cross-telemetry analysis_).
 
-
 ## **2.9 Peta Konsep: Sinergi Telemetri Prometheus vs Fluent Bit**
 
 Pemetaan komparatif sinergi Prometheus dan Fluent Bit: **Prometheus sebagai sensor gejala**, **Fluent Bit sebagai instrumen investigasi**, dan **konvergensi pada Grafana**. Ketiga aspek tersebut dijelaskan berikut.
@@ -174,7 +167,6 @@ Pemetaan komparatif sinergi Prometheus dan Fluent Bit: **Prometheus sebagai sens
 2. **Fluent Bit sebagai Instrumen Investigasi (Logs)** menangani tingginya keberagaman informasi (_high cardinality_) dari event records tekstual. Fluent Bit mengamankan jejak audit, pesan kesalahan aplikasi, dan riwayat otentikasi sehingga teknisi dapat menyelidiki penyebab gejala pada metrik tersebut.
 
 3. **Konvergensi pada Grafana** menyatukan kedua sumber data ke dalam satu panel terpadu. Teknisi sistem dapat melihat grafik lonjakan utilisasi CPU dari Prometheus pada detik tertentu, lalu pada jendela waktu yang persis sama, menelusuri baris log PostgreSQL yang dikirim oleh Fluent Bit untuk menemukan baris kode yang memicu malafungsi tersebut.
-
 
 ## BAB III — METODOLOGI DAN LANGKAH KERJA
 
@@ -227,7 +219,6 @@ Langkah kerja laboratorium dilaksanakan dalam urutan terstandar berikut.
 
 14. Menghubungkan Grafana ke basis data `log-db` PMB Bab 6 melalui jaringan bersama (_cross-network_), mengonfigurasi datasource, dan menampilkan dashboard telemetri terpadu.
 
-
 ## **4.1 Setup Workspace, Pengaturan Kredensial .env, dan Validasi Prasyarat**
 
 Inisialisasi laboratorium PMB diawali dengan penyiapan variabel lingkungan dan validasi integritas seluruh berkas konfigurasi sebelum kontainer dioperasikan.
@@ -251,7 +242,6 @@ Setelah tahap validasi terpenuhi, seluruh ekosistem layanan di-build dan dinyala
 1. **Perintah `docker compose up -d --build`** mengompilasi citra aplikasi lokal dari direktori `./app` (Python/Flask), membuat jaringan privat `app-net` dan `logging-net`, serta mengalokasikan volume persisten `app-db-data`, `log-db-data`, dan `fluent-bit-buffer`.
 
 2. **Perintah `docker compose ps`** menampilkan tabel status seluruh kontainer: kedua basis data (`app-db` dan `log-db`) berstatus `healthy`, engine Fluent Bit menyala dengan port `24224` dan `2020` terpetakan ke host, serta ketiga layanan aplikasi berstatus aktif dan sehat.
-
 
 ## **4.2 Verifikasi Kesiapan Endpoint Aplikasi dan HTTP Monitoring Fluent Bit**
 
@@ -277,7 +267,6 @@ Tahap berikutnya adalah mengeksekusi Skenario 1 untuk memverifikasi alur pendaft
 
 2. **Query Transactional ke `app-db`** membuktikan bahwa status pendaftaran bertransisi dari `SUBMITTED` menjadi `VERIFIED` dalam 1 kali percobaan (`attempt: 1`) tanpa kode kegagalan (`failure_code` kosong), menandakan alur bisnis normal berjalan sesuai skenario.
 
-
 ## **4.3 Eksekusi Simulasi Insiden Timeout dan Investigasi SQL Berbasis Request ID**
 
 Untuk menguji kapabilitas investigasi insiden dan korelasi log, simulasi kegagalan dependensi diinjeksikan ke dalam sistem.
@@ -299,7 +288,6 @@ Untuk membuktikan komponen mana yang pertama kali mengalami error tanpa menebak-
 1. **Query Distribusi Tag** membuktikan bahwa log dari ketiga layanan aplikasi berhasil di-ingest oleh Fluent Bit ke tabel `logs.fluentbit`: `pmb.registration-api` (42 event), `pmb.verification-worker` (31 event), dan `pmb.auth-service` (16 event).
 
 2. **Query Agregasi Severity** mengungkap bahwa layanan `verification-worker` meng-emit 3 log records berstatus `WARN` dan 1 log record berstatus `ERROR`.
-
 
 ## **4.4 Rekonstruksi Kronologi Insiden dan Audit Keamanan Data (PII Sanitization)**
 
@@ -327,7 +315,6 @@ Investigasi ini menunjukkan bahwa akar masalah bukan terletak pada `registration
 
 2. **Eksekusi Unit Test Python** (`test_common.py`) mengonfirmasi bahwa fungsi _masking/redaction_ dan format `request_id` lulus pengujian dengan status `OK`.
 
-
 ## **4.5 Pengujian Ketahanan Buffer Fluent Bit dan Pengumpulan Bukti Audit**
 
 Keandalan pipeline telemetri diuji saat backend penyimpanan basis data mengalami gangguan (_outage_).
@@ -353,8 +340,6 @@ Seluruh artefak bukti pengujian dikumpulkan secara otomatis untuk pelaporan audi
 1. **Perintah `./scripts/collect-evidence.sh`** mengekspor status kontainer, metrik internal Fluent Bit, ringkasan transaction bisnis, hasil analisis insiden, dan ringkasan checksum SHA-256 ke dalam direktori `reports/`.
 
 2. **Pemeriksaan Berkas Laporan** memastikan bahwa berkas rahasia `.env` tidak disertakan dalam laporan, menjaga integritas dan kerahasiaan data operasional.
-
-
 
 ## **4.11 Validasi Konfigurasi dan Deployment Monitoring Stack Bab 7**
 
@@ -402,7 +387,6 @@ Integrasi visualisasi otomatis Grafana dikelola melalui berkas _provisioning_ `d
 
 3. **Arahan `foldersFromFilesStructure: false` pada provider** memuat berkas _dashboard_ JSON langsung ke dalam folder visual **DevSecOps Lab** tanpa memerlukan impor manual melalui antarmuka web.
 
-
 ## **4.12 Pengujian Sintaks Promtool, Deployment Stack, dan Query PromQL**
 
 Kualitas dan keabsahan logika konfigurasi Prometheus divalidasi sebelum _stack_ diluncurkan menggunakan utilitas pengujian bawaan `promtool`.
@@ -435,7 +419,6 @@ Verifikasi data metrik secara langsung dilakukan melalui antarmuka API query Pro
 
 4. **Query `topk(3, container:cpu_usage_cores:rate1m)`** menampilkan 3 kontainer dengan konsumsi CPU tertinggi secara berurutan: `cadvisor` (0.048 core), `prometheus` (0.035 core), dan `grafana` (0.012 core).
 
-
 ## **4.13 Pengujian Beban Container, Evaluasi Alerting, dan Negative Testing**
 
 Pengujian ketangguhan sistem monitoring dilakukan dengan menyimulasikan lonjakan beban kerja prosesor menggunakan kontainer `load-generator`.
@@ -461,7 +444,6 @@ Pengujian skenario kegagalan (_negative testing_) dilakukan dengan menghentikan 
 2. **Pemicuan Alert `TargetDown`** setelah jeda evaluasi 1 menit, Prometheus mendeteksi persistensi kegagalan dan mengubah state alert menjadi `firing`.
 
 3. **Pemulihan Layanan (`docker compose start node-exporter`)** saat kontainer dinyalakan kembali, scraper Prometheus mendeteksi target pulih pada interval berikutnya (`up` kembali bernilai `1`), dan status alert secara otomatis dinonaktifkan (_resolved_).
-
 
 ## **4.14 Integrasi Log Bab 6 ke Grafana dan Tampilan Dashboard Observability**
 
@@ -492,8 +474,6 @@ Seluruh metrik dan visualisasi dikonsolidasikan ke dalam _dashboard_ Grafana **B
 4. **Panel 4: Top 5 CPU Container (Timeseries Panel)** memetakan dinamika konsumsi core prosesor dari masing-masing kontainer yang aktif.
 
 5. **Panel 5: Top 5 Memori Container (Timeseries Panel)** memonitor alokasi memori _working set_ kontainer untuk mendeteksi indikasi _memory leak_.
-
-
 
 ## **4.15 Evaluasi dan Latihan Mandiri**
 
@@ -526,7 +506,6 @@ Jika server menerima nilai `request_id` mentah langsung dari header yang dikirim
 3. **Penyusupan Skrip (XSS / SQLi)** Bila nilai `request_id` tersebut ditampilkan kembali di antarmuka web tanpa _sanitization_ atau disambungkan langsung ke query database tanpa parameter binding.
 
 Praktik yang direkomendasikan adalah: server API wajib memvalidasi panjang dan karakter `request_id`, atau secara default mengabaikan input client dan selalu menghasilkan ID unik acak (_UUIDv4_) yang dibuat sendiri oleh server pada gerbang masuk pertama.
-
 
 **5. Apa yang terjadi bila buffer Fluent Bit mencapai batas 256 MB?**  
 Pada berkas konfigurasi `fluent-bit.conf`, parameter `storage.total_limit_size 256M` menetapkan batas maksimal akumulasi berkas antrean buffer di disk. Apabila backend basis data `log-db` mengalami pemadaman dalam durasi yang sangat panjang hingga total berkas di direktori `/var/log/flb-storage` menyentuh batas 256MB, engine Fluent Bit akan mengaktifkan mekanisme proteksi _backpressure_:
@@ -575,8 +554,6 @@ Sebelum arsitektur laboratorium PMB ini diterapkan pada lingkungan produksi nyat
 
 5. **Autentikasi Produksi & Keamanan Sesi** Mengaktifkan `SESSION_COOKIE_SECURE = True`, perlindungan CSRF token yang ketat, dan integrasi dengan Single Sign-On (SSO) institusi.
 
-
-
 ### **B. Evaluasi Praktikum Bab 7 (Resource Monitoring)**
 
 **1. Mengapa Prometheus menggunakan scrape model dan bukan hanya push model?**  
@@ -600,8 +577,6 @@ Metode yang diterapkan dalam alur kerja DevSecOps adalah mengorelasikan jendela 
 
 3. Dengan pendekatan ini, baris log kesalahan atau jejak eksekusi yang terjadi tepat saat metrik CPU atau memori mulai melonjak dapat langsung dibaca, menghubungkan indikasi masalah kuantitatif dengan bukti tekstual kualitatif secara cepat.
 
-
-
 ### **C. Evaluasi Manajemen dan Pencadangan Basis Data Produksi**
 
 **6. Bagaimana best practice untuk backup database di production?**  
@@ -619,24 +594,23 @@ Berdasarkan pertimbangan teknis, praktik untuk melakukan _backup_ basis data di 
 4. **Otomatisasi, Manajemen Kredensial, dan Disaster Recovery Drill**  
    Secara operasional, seluruh pipeline _backup_ wajib diotomatisasi menggunakan kakas teruji (seperti _pgBackRest_ atau _Barman_), kredensial dan kunci enkripsi dikelola aman melalui _Secrets Manager_ atau _GitHub Actions Secrets_ (tidak boleh di-_hardcode_), menerapkan aturan cadangan 3-2-1 (3 salinan, 2 media berbeda, 1 salinan tersimpan _off-site_), serta secara berkala melaksanakan simulasi pemulihan data (_restore drill_) untuk memvalidasi bahwa cadangan data benar-benar dapat dipulihkan ketika bencana nyata terjadi.
 
-
 ## **4.16 Verifikasi dan Skenario Pengujian**
 
 Evaluasi kepatuhan sistem terpadu dinilai berdasarkan matriks kriteria ketercapaian resmi laboratorium PMB dan Bab 7 Monitoring berikut.
 
-| Komponen Pemeriksaan            | Kriteria PASS                                                           | Kriteria FAIL                                                | Hasil Pengujian Laboratorium                             |
-| :------------------------------ | :---------------------------------------------------------------------- | :----------------------------------------------------------- | :------------------------------------------------------- |
-| **Autentikasi Pengguna PMB**    | Login sintetis berhasil; kegagalan dicatat tanpa menyertakan password   | Password atau session cookie muncul pada aliran log          | **PASS** (Kredensial di-sanitize dan di-filter) |
-| **Transaction Pendaftaran PMB** | Record `SUBMITTED` terbentuk di `app-db` dengan `request_id` unik       | Data tidak tersimpan atau ID tidak dapat dikorelasikan       | **PASS** (Record pendaftaran terbentuk)                  |
-| **Worker Normal PMB**           | Status transaction berhasil bertransisi menjadi `VERIFIED`              | Transaction tertahan di `PROCESSING` tanpa event jelas       | **PASS** (Status `VERIFIED` tercapai)                    |
-| **Mode Insiden Timeout PMB**    | Terjadi 3 kali retry dan status akhir menjadi `FAILED / VERIFY-TIMEOUT` | Status gagal tanpa event log atau retry berjalan tanpa batas | **PASS** (3 retry dan timeout terbukti)                  |
-| **Centralized Logging PMB**     | Seluruh layanan (`api`, `auth`, `worker`) muncul di `logs.fluentbit`    | Salah satu service tidak terdeteksi pada database log        | **PASS** (Ketiga service ter-ingest lengkap)             |
-| **Kerahasiaan Data (PII)**      | Query pemeriksaan data sensitif menghasilkan nol temuan                 | Credential atau data pribadi ditemukan pada tabel log        | **PASS** (Nol temuan kebocoran PII)                      |
-| **Target Scrape Prometheus**    | Ketiga target exporter (`prometheus`, `node`, `cadvisor`) berstatus `1` | Target berstatus `0` atau koneksi HTTP ditolak               | **PASS** (Nilai vektor `1` untuk seluruh target)         |
-| **Validasi Unit Test Promtool** | Seluruh pengujian aturan PromQL lulus status `SUCCESS`                  | Ditemukan kesalahan sintaks YAML atau asersi gagal           | **PASS** (Unit test Promtool valid)                      |
-| **Evaluasi Alerting CPU**       | Alert `ContainerHighCPU` firing saat uji beban aktif                    | Alert tidak terpicu setelah durasi `for: 1m`                 | **PASS** (Transisi alert berhasil)                       |
-| **Negative Test TargetDown**    | Alert `TargetDown` firing saat node-exporter dimatikan dan pulih        | Alert tidak mendeteksi downtime target exporter              | **PASS** (Pemicuan dan resolusi alert sukses)            |
-| **Integrasi Silang Grafana**    | Datasource PostgreSQL terhubung sukses dan menampilkan log PMB          | Koneksi timeout atau hak akses ditolak oleh basis data       | **PASS** (Status `Database Connection OK`)               |
+| Komponen Pemeriksaan            | Kriteria PASS                                                           | Kriteria FAIL                                                | Hasil Pengujian Laboratorium                     |
+| :------------------------------ | :---------------------------------------------------------------------- | :----------------------------------------------------------- | :----------------------------------------------- |
+| **Autentikasi Pengguna PMB**    | Login sintetis berhasil; kegagalan dicatat tanpa menyertakan password   | Password atau session cookie muncul pada aliran log          | **PASS** (Kredensial di-sanitize dan di-filter)  |
+| **Transaction Pendaftaran PMB** | Record `SUBMITTED` terbentuk di `app-db` dengan `request_id` unik       | Data tidak tersimpan atau ID tidak dapat dikorelasikan       | **PASS** (Record pendaftaran terbentuk)          |
+| **Worker Normal PMB**           | Status transaction berhasil bertransisi menjadi `VERIFIED`              | Transaction tertahan di `PROCESSING` tanpa event jelas       | **PASS** (Status `VERIFIED` tercapai)            |
+| **Mode Insiden Timeout PMB**    | Terjadi 3 kali retry dan status akhir menjadi `FAILED / VERIFY-TIMEOUT` | Status gagal tanpa event log atau retry berjalan tanpa batas | **PASS** (3 retry dan timeout terbukti)          |
+| **Centralized Logging PMB**     | Seluruh layanan (`api`, `auth`, `worker`) muncul di `logs.fluentbit`    | Salah satu service tidak terdeteksi pada database log        | **PASS** (Ketiga service ter-ingest lengkap)     |
+| **Kerahasiaan Data (PII)**      | Query pemeriksaan data sensitif menghasilkan nol temuan                 | Credential atau data pribadi ditemukan pada tabel log        | **PASS** (Nol temuan kebocoran PII)              |
+| **Target Scrape Prometheus**    | Ketiga target exporter (`prometheus`, `node`, `cadvisor`) berstatus `1` | Target berstatus `0` atau koneksi HTTP ditolak               | **PASS** (Nilai vektor `1` untuk seluruh target) |
+| **Validasi Unit Test Promtool** | Seluruh pengujian aturan PromQL lulus status `SUCCESS`                  | Ditemukan kesalahan sintaks YAML atau asersi gagal           | **PASS** (Unit test Promtool valid)              |
+| **Evaluasi Alerting CPU**       | Alert `ContainerHighCPU` firing saat uji beban aktif                    | Alert tidak terpicu setelah durasi `for: 1m`                 | **PASS** (Transisi alert berhasil)               |
+| **Negative Test TargetDown**    | Alert `TargetDown` firing saat node-exporter dimatikan dan pulih        | Alert tidak mendeteksi downtime target exporter              | **PASS** (Pemicuan dan resolusi alert sukses)    |
+| **Integrasi Silang Grafana**    | Datasource PostgreSQL terhubung sukses dan menampilkan log PMB          | Koneksi timeout atau hak akses ditolak oleh basis data       | **PASS** (Status `Database Connection OK`)       |
 
 ## **4.17 Troubleshooting dan Analisis Hasil**
 
@@ -652,7 +626,6 @@ Dalam pelaksanaan praktikum terpadu berbasis cheatsheet dan modul PMB, beberapa 
 | **Prometheus Target Berstatus DOWN**<br>`Get "http://node-exporter:9100/metrics": dial tcp: lookup node-exporter: no such host`                                                              | Kesalahan penamaan DNS _service_ pada `prometheus.yml` atau kontainer _exporter_ crash/belum terhubung ke jaringan `monitoring-net`.                                                                    | Memeriksa menu **Status $\rightarrow$ Targets** di Web UI Prometheus atau API `/api/v1/targets`.                    | Samakan penamaan host target dengan nama _service_ di `compose.yaml` pada jaringan internal `monitoring-net`.                                                                                                                                                              |
 | **Query PromQL Sukses Tetapi Vektor Kosong**<br>`Empty query result`                                                                                                                         | Jendela waktu agregasi fungsi `rate()` lebih sempit daripada interval scrape data (misalnya `[10s]` pada interval scrape 15s).                                                                          | Uji metrik mentah tanpa fungsi agregasi di Prometheus Graph.                                                        | Gunakan jendela waktu evaluasi minimal 4 kali scrape interval (misalnya `[1m]` atau `[5m]`).                                                                                                                                                                               |
 | **Koneksi Datasource PostgreSQL di Grafana Gagal**<br>`dial tcp 127.0.0.1:5432: connect: connection refused`                                                                                 | Kontainer Grafana mencoba mengakses localhost kontainernya sendiri, bukan host `postgres-db`, atau kontainer basis data belum tersambung ke jaringan bersama.                                           | Jalankan `docker network inspect bab7-monitoring-net` dan uji koneksi port `5432`.                                  | Jalankan skrip `connect-bab6.sh` untuk menghubungkan kontainer `log-db` ke network bersama dengan alias `postgres-db`.                                                                                                                                                     |
-
 
 ## BAB V — KESIMPULAN
 
@@ -670,9 +643,7 @@ Berdasarkan seluruh rangkaian tahapan perancangan, implementasi, simulasi inside
 
 6. **Kekuatan Monitoring-as-Code** membuktikan bahwa pengelolaan aturan evaluasi PromQL melalui _recording rules_, _alerting rules_, pengujian deterministik `promtool`, serta _provisioning dashboard_ Grafana berbasis JSON menghasilkan infrastruktur pemantauan yang dapat direproduksi secara konsisten, aman, dan mudah diaudit.
 
-
-
-**LAMPIRAN**   
+**LAMPIRAN**  
 **FILE KONFIGURASI DAN OTOMATISASI PIPELINE TERPADU**
 
 Bagian lampiran ini menampilkan dokumentasi lengkap seluruh berkas konfigurasi, skrip inisialisasi basis data, aturan metrik, serta skrip otomatisasi pengujian yang digunakan dalam Praktikum Bab 6 (PMB DevSecOps Laboratory) dan Bab 7 (Resource Monitoring Stack). Setiap berkas ditampilkan dalam tangkapan layar terminal dengan penomoran baris kode (`cat -n`), disertai penjelasan mendalam baris-demi-baris (_line-by-line breakdown_).
@@ -695,7 +666,6 @@ Berkas `compose.yaml` mengorkestrasikan 6 kontainer layanan yang mencakup `app-d
 
 4. **Line 39-55** mengonfigurasi service centralized log database `log-db` menggunakan image `postgres:16-alpine`, persistent volume mapping `log-db-data`, bind mount initialization script `./init-log:ro`, isolasi network `logging-net`, serta healthcheck khusus database telemetri.
 
-
 ![](images/lampiran_pmb1b.png)
 
 **Penjelasan Baris Kode (Line-by-Line Breakdown - Bagian 2)**
@@ -705,7 +675,6 @@ Berkas `compose.yaml` mengorkestrasikan 6 kontainer layanan yang mencakup `app-d
 2. **Line 76-95** mengonfigurasi service `auth-service` berbasis local build yang mengeksekusi Gunicorn server pada port internal `8081`, memvalidasi synthetic lab credentials, dan mengalirkan log ke Fluent Bit via logging driver.
 
 3. **Line 96-115** mengonfigurasi service `registration-api` (Flask Web UI) pada port host `8080`, serta service `verification-worker` yang menjalankan worker asinkron `worker.py` dengan security options container `read_only: true` dan direktori sementara `tmpfs`.
-
 
 ### **Lampiran 2: init-app/01-init-app.sh (Inisialisasi Database Transactional PMB)**
 
@@ -723,7 +692,6 @@ Skrip inisialisasi DDL SQL untuk membentuk role aplikasi, tabel transaction pend
 
 4. **Line 39-55** membuat tabel kontrol pengujian `lab_control` untuk menyimpan nilai variabel `incident_mode` (default `none`), serta memberikan hak akses selektif (_least privilege_) kepada pengguna `app_user`.
 
-
 ### **Lampiran 3: init-log/01-init-log.sh (Inisialisasi Database Centralized Logging)**
 
 Skrip inisialisasi DDL SQL untuk membentuk skema telemetri, tabel log biner JSONB, dan view analitik pada `log-db`.
@@ -739,7 +707,6 @@ Skrip inisialisasi DDL SQL untuk membentuk skema telemetri, tabel log biner JSON
 3. **Line 26-38** membangun indeks performa telemetri: indeks B-Tree pada `time DESC` dan `tag`, serta indeks inversi tergeneralisasi GIN pada kolom muatan `data` (`idx_fluentbit_data_gin`).
 
 4. **Line 39-55** menyusun tampilan analitik `CREATE OR REPLACE VIEW logs.recent_logs` untuk audit visual cepat, serta menetapkan direktif `ALTER ROLE fb_user IN DATABASE log_db SET search_path TO logs, public` dan memberikan izin DML secara ketat.
-
 
 ### **Lampiran 4: fluent-bit/fluent-bit.conf (Konfigurasi Engine Pipeline Fluent Bit PMB)**
 
@@ -757,7 +724,6 @@ Berkas konfigurasi engine Fluent Bit v4.2 yang mengatur penerimaan log Forward, 
 
 4. **Line 23-32** mengatur blok `[OUTPUT]` plugin `pgsql` yang menyalurkan aliran log records ke host `log-db` port `5432`, tabel `fluentbit` (skema otomatis dari search_path), akun `fb_user`, serta pembatasan total antrean buffer di disk `storage.total_limit_size 256M`.
 
-
 ### **Lampiran 5: queries/incident-analysis.sql (Query Analisis SQL Investigasi Insiden)**
 
 Koleksi query SQL analitik untuk memverifikasi ketersediaan log, merekonstruksi kronologi kegagalan, dan mengaudit data sensitif.
@@ -774,7 +740,6 @@ Koleksi query SQL analitik untuk memverifikasi ketersediaan log, merekonstruksi 
 
 4. **Line 29-35** menjalankan Query 3 yang mengagregasikan seluruh event records berstatus `WARN` dan `ERROR` per layanan untuk early anomaly detection.
 
-
 ![](images/lampiran_pmb5b.png)
 
 **Penjelasan Baris Kode (Line-by-Line Breakdown - Bagian 2)**
@@ -786,7 +751,6 @@ Koleksi query SQL analitik untuk memverifikasi ketersediaan log, merekonstruksi 
 3. **Line 56-63** menjalankan Query 6 untuk mengaudit potensi kebocoran data sensitif (_PII and secret scanning_) menggunakan pola regex terhadap kata sandi dan token.
 
 4. **Line 64-70** menjalankan Query 7 untuk melakukan preview terhadap data kandidat penghapusan sesuai kebijakan data retention berbasis umur record lebih dari 7 hari.
-
 
 ### **Lampiran 6: scripts/demo-normal.sh (Skrip Otomatisasi Transaction Normal)**
 
@@ -802,7 +766,6 @@ Skrip bash untuk mengeksekusi skenario pendaftaran normal dan memvalidasi transi
 
 3. **Line 13-21** mengeksekusi query psql ke `app-db` untuk memverifikasi bahwa status pendaftaran telah berhasil diverifikasi (`status = 'VERIFIED'`).
 
-
 ### **Lampiran 7: scripts/demo-incident.sh (Skrip Otomatisasi Simulasi Insiden)**
 
 Skrip bash untuk menginjeksi simulasi kegagalan dependensi timeout dan menghasilkan transaction berstatus `FAILED`.
@@ -817,7 +780,6 @@ Skrip bash untuk menginjeksi simulasi kegagalan dependensi timeout dan menghasil
 
 3. **Line 13-22** menunggu hingga worker menyelesaikan siklus 3x retry (interval 8 detik) dan mengeksekusi query psql untuk mengonfirmasi transisi status akhir menjadi `FAILED / VERIFY-TIMEOUT`.
 
-
 ### **Lampiran 8: scripts/collect-evidence.sh (Skrip Pengumpulan Bukti Operasional)**
 
 Skrip otomatisasi untuk mengompilasi seluruh bukti operasional, status telemetri, dan menghitung checksum SHA-256 berkas konfigurasi ke dalam direktori `reports/`.
@@ -831,8 +793,6 @@ Skrip otomatisasi untuk mengompilasi seluruh bukti operasional, status telemetri
 2. **Line 7-14** mengekspor status kontainer Docker Compose, mengambil metrik internal Fluent Bit via HTTP, dan mengekstrak tabel pendaftaran bisnis dari `app-db` tanpa menyertakan kolom PII.
 
 3. **Line 15-25** mengeksekusi query investigasi SQL ke `log-db`, menghitung hash kriptografis SHA-256 seluruh berkas konfigurasi, serta mencetak konfirmasi bahwa berkas rahasia `.env` aman dan tidak disertakan.
-
-
 
 ## **B. Berkas Konfigurasi dan Otomatisasi Pipeline Bab 7 (Resource Monitoring)**
 
@@ -854,7 +814,6 @@ Berkas orkestrasi ini mengelola seluruh ekosistem monitoring yang mencakup serve
 
 5. **Line 41-50** mengonfigurasi parameter kernel Node Exporter: `--path.procfs=/host/proc`, `--path.sysfs=/host/sys`, serta pola pengabaian sistem berkas virtual (`--collector.filesystem.mount-points-exclude=...`) agar tidak mengotori metrik.
 
-
 ![](images/lampiran_img7b.png)
 
 **Penjelasan Baris Kode (Line-by-Line Breakdown - Bagian 2)**
@@ -866,7 +825,6 @@ Berkas orkestrasi ini mengelola seluruh ekosistem monitoring yang mencakup serve
 3. **Line 81-90** mendefinisikan profil eksperimen `load-generator` menggunakan citra `alpine:3.20` dengan pembatasan cgroup prosesor `cpus: "0.50"` dan perintah komputasi intensif (_infinite loop_) untuk memicu lonjakan konsumsi CPU.
 
 4. **Line 91-95** mendeklarasikan jaringan privat `monitoring-net` dengan driver `bridge`, serta _named volumes_ `prometheus-data` dan `grafana-data`.
-
 
 ### **Lampiran 10: prometheus/prometheus.yml (Konfigurasi Scraper Prometheus)**
 
@@ -886,7 +844,6 @@ Berkas konfigurasi utama server Prometheus yang mengatur parameter penarikan met
 
 5. **Line 22-27** mengatur target job ketiga `job_name: 'cadvisor'` yang menarik telemetri sumber daya cgroup seluruh kontainer Docker dari endpoint internal `cadvisor:8080`.
 
-
 ### **Lampiran 11: prometheus/rules/recording-rules.yml (Recording Rules PromQL)**
 
 Berkas recording rules metrik untuk mengoptimalkan kinerja query visualisasi dashboard Grafana melalui pra-agregasi di latar belakang.
@@ -902,7 +859,6 @@ Berkas recording rules metrik untuk mengoptimalkan kinerja query visualisasi das
 3. **Line 17-28** mendefinisikan recording rules `instance:node_memory_utilisation:ratio` yang menghitung persentase memori RAM terpakai terhadap kapasitas total host melalui rumus `1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)`.
 
 4. **Line 29-39** mendefinisikan recording rules `container:cpu_usage_cores:rate1m` yang menghitung konsumsi core CPU aktual dari tiap-tiap kontainer Docker melalui rumus laju `sum by (name) (rate(container_cpu_usage_seconds_total{name!=""}[1m]))`.
-
 
 ### **Lampiran 12: prometheus/rules/alert-rules.yml (Alerting Rules PromQL)**
 
@@ -920,7 +876,6 @@ Berkas aturan peringatan otomatis yang mendeteksi anomali operasional infrastruk
 
 4. **Line 38-53** mendefinisikan alert `ContainerHighCPU` yang mendeteksi konsumsi prosesor kontainer melampaui 0.40 core (`container:cpu_usage_cores:rate1m > 0.40`) bertahan stabil selama 1 menit dengan tingkat keparahan `warning`, dirancang khusus untuk memverifikasi pemicuan alarm pada pengujian beban.
 
-
 ### **Lampiran 13: prometheus/tests/rules.test.yml (Skenario Unit Testing Promtool)**
 
 Berkas pengujian deterministik berbasis utilitas `promtool` untuk memvalidasi kebenaran logika aturan alarm tanpa memerlukan lingkungan operasional aktif.
@@ -934,7 +889,6 @@ Berkas pengujian deterministik berbasis utilitas `promtool` untuk memvalidasi ke
 2. **Line 5-14** mendefinisikan deret waktu tiruan (_mock series_) untuk metrik `up{job="node-exporter"}` dengan rangkaian nilai kegagalan `0 0 0 0` selama rentang menit 0m hingga 3m.
 
 3. **Line 15-23** mendefinisikan blok asersi `alert_rule_test` yang memastikan bahwa pada evaluasi menit ke-1 (`eval_time: 1m`), alert `TargetDown` wajib berada dalam kondisi aktif (_firing_) dengan pasangan label dan anotasi yang valid.
-
 
 ### **Lampiran 14: grafana/provisioning/datasources/datasources.yml (Provisioning Datasources)**
 
@@ -950,7 +904,6 @@ Berkas konfigurasi otomatis sumber data Grafana (_Datasource-as-Code_) untuk Pro
 
 3. **Line 19-34** mendefinisikan datasource sekunder `postgres-logs-bab6` dengan tipe `postgres`, alamat host internal `postgres-db:5432`, nama basis data `logging_db`, nama pengguna aplikasi `grafana_reader`, serta penonaktifan enkripsi TLS internal `sslmode: disable`.
 
-
 ### **Lampiran 15: scripts/verify-stack.sh (Skrip Otomatisasi Verifikasi Monitoring Stack)**
 
 Skrip shell ini bertugas melakukan pengujian kesehatan menyeluruh terhadap seluruh komponen monitoring stack dan mengeksekusi query PromQL via API.
@@ -965,7 +918,6 @@ Skrip shell ini bertugas melakukan pengujian kesehatan menyeluruh terhadap selur
 
 3. **Line 21-32** mengeksekusi query PromQL dasar `up` melalui endpoint `/api/v1/query`, memvalidasi bahwa seluruh target bernilai `1` dan tidak ada koneksi scraper yang terputus.
 
-
 ![](images/lampiran_img13b.png)
 
 **Penjelasan Baris Kode (Line-by-Line Breakdown - Bagian 2)**
@@ -975,7 +927,6 @@ Skrip shell ini bertugas melakukan pengujian kesehatan menyeluruh terhadap selur
 2. **Line 49-58** mengeksekusi query konsumsi memori cgroup kontainer `container_memory_working_set_bytes{name!=""}` dan menampilkan 3 kontainer teratas dengan konsumsi memori terbesar.
 
 3. **Line 59-63** mencetak laporan status sukses menyeluruh bahwa seluruh komponen monitoring stack beroperasi sesuai dengan spesifikasi teknis praktikum.
-
 
 ### **Lampiran 16: scripts/connect-bab6.sh (Skrip Integrasi Cross-Network Basis Data Bab 6)**
 
@@ -991,7 +942,6 @@ Skrip otomatisasi integrasi telemetri terpadu yang menghubungkan Grafana Bab 7 k
 
 3. **Line 26-48** mengeksekusi skrip SQL interaktif via `docker exec -i postgres-db psql` untuk membentuk _role_ basis data baru `grafana_reader` dengan kata sandi terenkripsi aman, terpisah dari akun superuser maupun akun logging.
 
-
 ![](images/lampiran_img14b.png)
 
 **Penjelasan Baris Kode (Line-by-Line Breakdown - Bagian 2)**
@@ -1002,6 +952,4 @@ Skrip otomatisasi integrasi telemetri terpadu yang menghubungkan Grafana Bab 7 k
 
 3. **Line 86-95** melakukan validasi status kesehatan koneksi datasource Grafana melalui panggilan API internal `/api/datasources/uid/postgres-logs-bab6/health`, memverifikasi kembalian respon sukses `{"status":"OK","message":"Database Connection OK"}`.
 
-
-
-_**Catatan & Pernyataan Penggunaan AI:**  Dokumen laporan ini disusun dengan bantuan AI yang digunakan secara terbatas untuk merapikan tata bahasa laporan serta men-generate catatan materi kuliah (saat Pak Ferry menjelaskan di kelas/lab) menjadi ringkasan tekstual peta konsep. Seluruh jawaban pada bagian Evaluasi dan Latihan Mandiri, analisis teknis, serta pengujian praktikum merupakan hasil pengerjaan, pemahaman mandiri, dan analisis penulis secara langsung._
+_**Catatan & Pernyataan Penggunaan AI:** Dokumen laporan ini disusun dengan bantuan AI yang digunakan secara terbatas untuk merapikan tata bahasa laporan serta men-generate catatan materi kuliah (saat Pak Ferry menjelaskan di kelas/lab) menjadi ringkasan tekstual peta konsep. Seluruh jawaban pada bagian Evaluasi dan Latihan Mandiri, analisis teknis, serta pengujian praktikum merupakan hasil pengerjaan, pemahaman mandiri, dan analisis penulis secara langsung._
