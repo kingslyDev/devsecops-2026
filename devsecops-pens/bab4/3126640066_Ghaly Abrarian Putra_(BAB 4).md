@@ -22,7 +22,7 @@
 
 ## **1.1 Latar Belakang**
 
-Penerapan arsitektur web modern menuntut integrasi antara kinerja penyajian konten, keamanan komunikasi data, dan efisiensi pengelolaan sumber daya komputasi. Dalam praktiknya, satu jenis web server sering kali tidak cukup untuk menangani semua kebutuhan aplikasi secara optimal. Apache HTTP Server dan Nginx merupakan dua teknologi web server terkemuka yang memiliki karakteristik arsitektur berbeda.
+Penerapan arsitektur web modern menuntut integrasi antara kinerja penyajian konten, keamanan komunikasi data, dan efisiensi pengelolaan sumber daya komputasi. Dalam praktiknya, satu jenis web server sering kali tidak cukup untuk menangani semua kebutuhan aplikasi secara optimal. Apache HTTP Server dan Nginx merupakan dua teknologi web server terkemuka yang memiliki karakteristik arsitektur berbeda;
 
 Untuk membangun infrastruktur web yang tangguh dan aman, pendekatan _reverse proxy_ dipadukan dengan enkripsi _Transport Layer Security_ (TLS) menjadi standar industri. Pendekatan ini memungkinkan Nginx bertindak sebagai gerbang tunggal yang menangani terminasi TLS, memvalidasi dan memfilter permintaan client, menerapkan header keamanan, serta mendistribusikan trafik ke service backend seperti Apache untuk konten statis dan Flask Python untuk REST API. Dengan kontainerisasi Docker Compose, seluruh komponen dapat diisolasi dalam jaringan privat sehingga backend tidak terekspos langsung ke jaringan publik.
 
